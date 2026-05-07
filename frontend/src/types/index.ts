@@ -223,3 +223,22 @@ export interface Sentinel {
   project?: Project
   created_at: string
 }
+
+// ─── ChangeEvent ──────────────────────────────────────────────────────────────
+export interface ChangeEvent {
+  id: number
+  project_id: number
+  platform: string
+  event_type: string
+  commit_sha: string
+  branch: string
+  mr_id: string
+  mr_title: string
+  author: string
+  author_email: string
+  /** pending | reviewed | ignored */
+  status: 'pending' | 'reviewed' | 'ignored'
+  project?: Project
+  created_at: string
+  updated_at: string
+}

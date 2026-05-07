@@ -2,6 +2,7 @@
   <div>
     <div class="page-header">
       <h2>审查记录</h2>
+      <el-button type="primary" :icon="Plus" @click="triggerDialogVisible = true">发起审查</el-button>
     </div>
 
     <el-card shadow="never">
@@ -91,13 +92,41 @@
         @change="load"
       />
     </el-card>
+
+    <!-- 手动发起审查 -->
+    <el-dialog v-model="triggerDialogVisible" title="发起审查" width="480px" destroy-on-close>
+      <el-form ref="triggerFormRef" :model="triggerForm" :rules="triggerRules" label-width="100px">
+        <el-form-item label="选择项目" prop="project_id">
+          <el-select v-model="triggerForm.project_id" placeholder="请选择项目" style="width: 100%">
+            <el-option v-for="p in projects" :key="p.id" :label="p.name" :value="p.id" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="Commit SHA" prop="commit_sha">
+          <el-input v-model="triggerForm.commit_sha" placeholder="完整或短 SHA，如 abc1234" />
+        </el-form-item>
+        <el-form-item label="分支" prop="branch">
+          <el-input v-model="triggerForm.branch" placeholder="如 main / develop" />
+        </el-form-item>
+        <el-form-item label="提交者">
+          <el-input v-model="triggerForm.author" placeholder="可选" />
+        </el-form-item>
+        <el-form-item label="邮箱">
+          <el-input v-model="triggerForm.author_email" placeholder="可选" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="triggerDialogVisible = false">取消</el-button>
+        <el-button type="primary" :loading="triggering" @click="submitTrigger">发起审查</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { Search } from '@element-plus/icons-vue'
+import { Search, Plus } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 import { reviewApi, projectApi } from '@/api'
 import type { ReviewRecord, Project, ElTagType } from '@/types'
 import dayjs from 'dayjs'
@@ -109,6 +138,43 @@ const pageSize = ref(20)
 const loading = ref(false)
 const deepLoading = ref<number | null>(null)
 const projects = ref<Project[]>([])
+
+// 手动触发审查
+const triggerDialogVisible = ref(false)
+const triggering = ref(false)
+const triggerFormRef = ref<FormInstance>()
+const triggerForm = reactive({
+  project_id: null as number | null,
+  commit_sha: '',
+  branch: '',
+  author: '',
+  author_email: '',
+})
+const triggerRules: FormRules = {
+  project_id: [{ required: true, message: '请选择项目', trigger: 'change' }],
+  commit_sha: [{ required: true, message: '请输入 Commit SHA', trigger: 'blur' }],
+  branch: [{ required: true, message: '请输入分支名', trigger: 'blur' }],
+}
+
+async function submitTrigger() {
+  await triggerFormRef.value?.validate(async (valid) => {
+    if (!valid || !triggerForm.project_id) return
+    triggering.value = true
+    try {
+      await reviewApi.triggerManual(triggerForm.project_id, {
+        commit_sha: triggerForm.commit_sha,
+        branch: triggerForm.branch,
+        author: triggerForm.author || undefined,
+        author_email: triggerForm.author_email || undefined,
+      })
+      ElMessage.success('审查已触发，请稍后刷新查看结果')
+      triggerDialogVisible.value = false
+      setTimeout(load, 1500)
+    } finally {
+      triggering.value = false
+    }
+  })
+}
 
 const filters = reactive({
   project_id: null as number | null,

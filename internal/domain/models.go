@@ -314,6 +314,27 @@ type Sentinel struct {
 	DeletedAt     gorm.DeletedAt `gorm:"index" json:"-"`
 }
 
+// ─── ChangeEvent ──────────────────────────────────────────────────────────────
+
+// ChangeEvent 记录 Webhook 收到的代码变更事件，不自动触发审查
+type ChangeEvent struct {
+	ID          uint64    `gorm:"primaryKey;autoIncrement" json:"id"`
+	ProjectID   uint64    `gorm:"not null;index" json:"project_id"`
+	Platform    string    `gorm:"size:20;not null" json:"platform"`
+	EventType   string    `gorm:"size:30;not null" json:"event_type"`
+	CommitSHA   string    `gorm:"size:64;not null" json:"commit_sha"`
+	Branch      string    `gorm:"size:255;not null;default:''" json:"branch"`
+	MRID        string    `gorm:"size:64;not null;default:'';column:mr_id" json:"mr_id"`
+	MRTitle     string    `gorm:"size:512;not null;default:''" json:"mr_title"`
+	Author      string    `gorm:"size:128;not null;default:''" json:"author"`
+	AuthorEmail string    `gorm:"size:256;not null;default:''" json:"author_email"`
+	// pending | reviewed | ignored
+	Status      string    `gorm:"size:20;not null;default:'pending';index" json:"status"`
+	Project     *Project  `gorm:"foreignKey:ProjectID" json:"project,omitempty"`
+	CreatedAt   time.Time `json:"created_at"`
+	UpdatedAt   time.Time `json:"updated_at"`
+}
+
 // AllModels 用于 AutoMigrate
 func AllModels() []interface{} {
 	return []interface{}{
@@ -329,5 +350,6 @@ func AllModels() []interface{} {
 		&Log{},
 		&ReportConfig{},
 		&Sentinel{},
+		&ChangeEvent{},
 	}
 }

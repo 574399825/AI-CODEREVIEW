@@ -29,6 +29,11 @@
             <template #title>项目管理</template>
           </el-menu-item>
 
+          <el-menu-item index="/changes">
+            <el-icon><Notification /></el-icon>
+            <template #title>变更通知</template>
+          </el-menu-item>
+
           <el-menu-item index="/reviews">
             <el-icon><Document /></el-icon>
             <template #title>审查记录</template>

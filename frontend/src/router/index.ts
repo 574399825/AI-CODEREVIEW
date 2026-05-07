@@ -38,6 +38,12 @@ const router = createRouter({
           meta: { title: '项目详情' },
         },
         {
+          path: 'changes',
+          name: 'Changes',
+          component: () => import('@/views/changes/ChangesView.vue'),
+          meta: { title: '变更通知', icon: 'Bell' },
+        },
+        {
           path: 'reviews',
           name: 'Reviews',
           component: () => import('@/views/reviews/ReviewsView.vue'),

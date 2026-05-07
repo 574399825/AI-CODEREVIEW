@@ -3,7 +3,7 @@ import type {
   LoginForm, TokenPair, UserInfo, User, Role, AIConfig,
   ProjectTemplate, ReviewRule, Project, IMConfig,
   ReviewRecord, LogEntry, DashboardOverview, TrendItem,
-  MemberStat, ReportConfig, Sentinel, PageData,
+  MemberStat, ReportConfig, Sentinel, PageData, ChangeEvent,
 } from '@/types'
 
 // ─── Auth ─────────────────────────────────────────────────────────────────────
@@ -77,6 +77,10 @@ export const reviewApi = {
   list: (params?: Record<string, unknown>) => get<PageData<ReviewRecord>>('/reviews', params),
   get: (id: number) => get<ReviewRecord>(`/reviews/${id}`),
   triggerDeep: (id: number) => post(`/reviews/${id}/deep`),
+  triggerManual: (
+    projectId: number,
+    data: { commit_sha: string; branch: string; author?: string; author_email?: string; event_type?: string },
+  ) => post(`/projects/${projectId}/trigger-review`, data),
 }
 
 // ─── Dashboard ────────────────────────────────────────────────────────────────
@@ -105,4 +109,11 @@ export const sentinelApi = {
   create: (data: Partial<Sentinel>) => post<Sentinel>('/sentinels', data),
   update: (id: number, data: Partial<Sentinel>) => put<Sentinel>(`/sentinels/${id}`, data),
   remove: (id: number) => del(`/sentinels/${id}`),
+}
+
+// ─── Change Events ────────────────────────────────────────────────────────────
+export const changeEventApi = {
+  list: (params?: Record<string, unknown>) => get<PageData<ChangeEvent>>('/change-events', params),
+  triggerReview: (id: number) => post(`/change-events/${id}/trigger-review`),
+  ignore: (id: number) => post(`/change-events/${id}/ignore`),
 }

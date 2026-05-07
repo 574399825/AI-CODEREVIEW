@@ -61,6 +61,7 @@ func main() {
 	logRepo          := repository.NewLogRepo()
 	reportConfigRepo := repository.NewReportConfigRepo()
 	sentinelRepo     := repository.NewSentinelRepo()
+	changeEventRepo  := repository.NewChangeEventRepo()
 
 	// Init services
 	authSvc    := service.NewAuthService(userRepo, &cfg.JWT)
@@ -111,6 +112,7 @@ func main() {
 		projectRepo,
 		reportConfigRepo,
 		sentinelRepo,
+		changeEventRepo,
 	)
 
 	addr := fmt.Sprintf(":%d", cfg.Server.Port)

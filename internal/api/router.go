@@ -34,6 +34,7 @@ func NewRouter(
 	projectRepo      *repository.ProjectRepo,
 	reportConfigRepo *repository.ReportConfigRepo,
 	sentinelRepo     *repository.SentinelRepo,
+	changeEventRepo  *repository.ChangeEventRepo,
 ) *Router {
 	r := gin.New()
 	r.Use(gin.Recovery())
@@ -54,8 +55,8 @@ func NewRouter(
 	// Swagger UI
 	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
-	// Webhook (no auth required)
-	webhookHandler := handler.NewWebhookHandler(gitRegistry, reviewSvc)
+	// Webhook (no auth required) — only records events, does NOT auto-trigger review
+	webhookHandler := handler.NewWebhookHandler(gitRegistry, reviewSvc, changeEventRepo, projectRepo)
 	r.POST("/webhook/:platform", webhookHandler.Handle)
 
 	// Auth routes (no JWT required)
@@ -107,6 +108,10 @@ func NewRouter(
 			// IM configs per project
 			imHandler := handler.NewIMConfigHandler(imConfigRepo)
 			projects.GET("/:id/im-configs", imHandler.ListByProject)
+
+			// Manual review trigger
+			reviewHandler2 := handler.NewReviewHandler(reviewRepo, reviewSvc)
+			projects.POST("/:id/trigger-review", reviewHandler2.TriggerManual)
 		}
 
 		// Templates
@@ -160,6 +165,15 @@ func NewRouter(
 			dashboard.GET("/overview", dashboardHandler.Overview)
 			dashboard.GET("/trend", dashboardHandler.Trend)
 			dashboard.GET("/members", dashboardHandler.Members)
+		}
+
+		// Change Events (webhook received, pending manual review)
+		changeEventHandler := handler.NewChangeEventHandler(changeEventRepo, reviewSvc)
+		changeEvents := api.Group("/change-events")
+		{
+			changeEvents.GET("", changeEventHandler.List)
+			changeEvents.POST("/:id/trigger-review", changeEventHandler.TriggerReview)
+			changeEvents.POST("/:id/ignore", changeEventHandler.Ignore)
 		}
 
 		// Logs

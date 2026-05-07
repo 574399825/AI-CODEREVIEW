@@ -231,6 +231,49 @@ func (s *ReviewService) processJob(job ReviewJob) {
 	)
 }
 
+// TriggerManualReview allows an admin to manually trigger a review for a specific commit.
+func (s *ReviewService) TriggerManualReview(projectID uint64, commitSHA, branch, author, authorEmail, eventType string) error {
+	project, err := s.projectRepo.FindByID(projectID)
+	if err != nil {
+		return fmt.Errorf("project not found: %w", err)
+	}
+	if !project.Enabled {
+		return fmt.Errorf("project is disabled")
+	}
+	if eventType == "" {
+		eventType = "push"
+	}
+
+	event := &gitinfra.WebhookEvent{
+		Platform:    project.Platform,
+		EventType:   gitinfra.EventType(eventType),
+		Namespace:   project.Namespace,
+		RepoName:    project.RepoName,
+		RepoURL:     project.CloneURL,
+		Branch:      branch,
+		CommitSHA:   commitSHA,
+		Author:      author,
+		AuthorEmail: authorEmail,
+	}
+
+	record := &domain.ReviewRecord{
+		ProjectID:   project.ID,
+		EventType:   eventType,
+		CommitSHA:   commitSHA,
+		Branch:      branch,
+		Author:      author,
+		AuthorEmail: authorEmail,
+		Status:      "pending",
+		ReviewType:  "normal",
+	}
+	if err := s.reviewRepo.Create(record); err != nil {
+		return err
+	}
+
+	s.queue <- ReviewJob{Event: event, Project: project}
+	return nil
+}
+
 // TriggerDeepReview performs a deep analysis of the full project history
 func (s *ReviewService) TriggerDeepReview(ctx context.Context, recordID uint64) error {
 	record, err := s.reviewRepo.FindByID(recordID)

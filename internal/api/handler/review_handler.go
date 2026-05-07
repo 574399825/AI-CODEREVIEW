@@ -73,6 +73,31 @@ func (h *ReviewHandler) TriggerDeep(c *gin.Context) {
 	response.Success(c, gin.H{"message": "deep review triggered"})
 }
 
+func (h *ReviewHandler) TriggerManual(c *gin.Context) {
+	projectID := parseID(c)
+
+	var req struct {
+		CommitSHA   string `json:"commit_sha" binding:"required"`
+		Branch      string `json:"branch" binding:"required"`
+		Author      string `json:"author"`
+		AuthorEmail string `json:"author_email"`
+		EventType   string `json:"event_type"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.BadRequest(c, err.Error())
+		return
+	}
+
+	if err := h.reviewSvc.TriggerManualReview(
+		projectID, req.CommitSHA, req.Branch,
+		req.Author, req.AuthorEmail, req.EventType,
+	); err != nil {
+		response.ServerError(c, err.Error())
+		return
+	}
+	response.Success(c, gin.H{"message": "review triggered"})
+}
+
 func parseUint64(s string) uint64 {
 	var v uint64
 	for _, ch := range s {
