@@ -90,6 +90,26 @@ Secret: 与项目中配置的 Webhook 密钥一致
 
 > 本地开发可使用 [ngrok](https://ngrok.com) 进行内网穿透。
 
+### Webhook 行为说明（重要）
+
+- **Webhook 只记录变更，不会自动触发审查**：收到事件后会写入 `change_events`，在前端「变更通知」页面由管理员选择“发起审查”。
+- **数据库迁移**：如果你是 Docker 部署且 MySQL 已存在数据卷，新增的 `migrations/003_change_events.sql` 不会自动执行，需要手动导入一次。
+
+### 本地用 ngrok 测试 GitHub Webhook（示例）
+
+假设后端在本机 `8080`（Docker 默认 `APP_PORT=8080`）：
+
+```bash
+ngrok http 8080
+```
+
+把 ngrok 输出的公网地址（`https://xxxx.ngrok-free.dev`）填入 GitHub 仓库 Webhook：
+
+- **Payload URL**：`https://xxxx.ngrok-free.dev/webhook/github`
+- **Content type**：`application/json`
+- **Secret**：可先留空（不验签）
+- **Events**：先选 `Just the push event`（最便于验证）
+
 ## 配置说明
 
 主要配置文件为 `config.yaml`，支持通过环境变量覆盖（前缀 `ACR_`）：

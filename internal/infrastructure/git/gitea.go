@@ -17,19 +17,13 @@ func (a *GiteaAdapter) VerifyWebhook(payload []byte, headers map[string]string, 
 	if secret == "" {
 		return true
 	}
-	sig := headers["X-Gitea-Signature"]
-	if sig == "" {
-		sig = headers["x-gitea-signature"]
-	}
+	sig := headers["x-gitea-signature"]
 	expected := hmacSHA256Hex(string(payload), secret)
 	return sig == expected
 }
 
 func (a *GiteaAdapter) ParseWebhook(payload []byte, headers map[string]string) (*WebhookEvent, error) {
-	event := headers["X-Gitea-Event"]
-	if event == "" {
-		event = headers["x-gitea-event"]
-	}
+	event := headers["x-gitea-event"]
 	switch event {
 	case "push":
 		return a.parsePush(payload)

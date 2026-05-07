@@ -17,18 +17,12 @@ func (a *GiteeAdapter) VerifyWebhook(payload []byte, headers map[string]string, 
 	if secret == "" {
 		return true
 	}
-	token := headers["X-Gitee-Token"]
-	if token == "" {
-		token = headers["x-gitee-token"]
-	}
+	token := headers["x-gitee-token"]
 	return token == secret
 }
 
 func (a *GiteeAdapter) ParseWebhook(payload []byte, headers map[string]string) (*WebhookEvent, error) {
-	event := headers["X-Gitee-Event"]
-	if event == "" {
-		event = headers["x-gitee-event"]
-	}
+	event := headers["x-gitee-event"]
 	switch event {
 	case "Push Hook":
 		return a.parsePush(payload)

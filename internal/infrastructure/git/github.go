@@ -17,19 +17,13 @@ func (a *GitHubAdapter) VerifyWebhook(payload []byte, headers map[string]string,
 	if secret == "" {
 		return true
 	}
-	sig := headers["X-Hub-Signature-256"]
-	if sig == "" {
-		sig = headers["x-hub-signature-256"]
-	}
+	sig := headers["x-hub-signature-256"]
 	expected := "sha256=" + hmacSHA256Hex(string(payload), secret)
 	return sig == expected
 }
 
 func (a *GitHubAdapter) ParseWebhook(payload []byte, headers map[string]string) (*WebhookEvent, error) {
-	event := headers["X-GitHub-Event"]
-	if event == "" {
-		event = headers["x-github-event"]
-	}
+	event := headers["x-github-event"]
 
 	switch event {
 	case "push":

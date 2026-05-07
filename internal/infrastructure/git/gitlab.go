@@ -22,18 +22,12 @@ func (a *GitLabAdapter) VerifyWebhook(payload []byte, headers map[string]string,
 	if secret == "" {
 		return true
 	}
-	token := headers["X-Gitlab-Token"]
-	if token == "" {
-		token = headers["x-gitlab-token"]
-	}
+	token := headers["x-gitlab-token"]
 	return token == secret
 }
 
 func (a *GitLabAdapter) ParseWebhook(payload []byte, headers map[string]string) (*WebhookEvent, error) {
-	eventType := headers["X-Gitlab-Event"]
-	if eventType == "" {
-		eventType = headers["x-gitlab-event"]
-	}
+	eventType := headers["x-gitlab-event"]
 
 	switch eventType {
 	case "Push Hook", "Tag Push Hook":

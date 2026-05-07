@@ -3,6 +3,7 @@ package handler
 import (
 	"io"
 	"net/http"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
@@ -55,10 +56,11 @@ func (h *WebhookHandler) Handle(c *gin.Context) {
 		return
 	}
 
+	// 统一转小写 key，避免不同平台/Go 版本对 Header 大小写规范化不一致
 	headers := make(map[string]string)
 	for k, v := range c.Request.Header {
 		if len(v) > 0 {
-			headers[k] = v[0]
+			headers[strings.ToLower(k)] = v[0]
 		}
 	}
 
