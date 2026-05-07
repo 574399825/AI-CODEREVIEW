@@ -1,0 +1,32 @@
+server:
+  port: 8080
+  mode: debug  # debug | release
+
+database:
+  host: localhost
+  port: 3306
+  user: root
+  password: password
+  name: ai_codereview_pro
+  charset: utf8mb4
+  max_idle_conns: 10
+  max_open_conns: 100
+
+jwt:
+  secret: "your-super-secret-jwt-key-change-in-production"
+  access_expire: 7200      # 2 hours in seconds
+  refresh_expire: 604800   # 7 days in seconds
+
+log:
+  level: info   # debug | info | warn | error
+  filename: logs/app.log
+  max_size: 100    # MB
+  max_backups: 30
+  max_age: 30      # days
+  db_log: true     # write logs to database
+
+review:
+  async_workers: 5
+  queue_size: 100
+  deep_review_max_files: 50
+  deep_review_max_commits: 100
